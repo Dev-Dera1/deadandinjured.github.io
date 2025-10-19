@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dead and Injured Game</title>
+  <style>
+    :root {
+      --bg-color: #f5f5f5;
+      --text-color: #222;
+      --container-bg: white;
+      --container-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      --border-color: #ddd;
+      --input-border: #ccc;
+      --button-bg: #222;
+      --button-text: white;
+      --button-hover-bg: #444;
+      --link-color: #007bff;
+      --notification-bg-info: #e1f5fe;
+      --notification-text-info: #01579b;
+      --notification-border-info: #b3e5fc;
+      --notification-bg-success: #d4edda;
+      --notification-text-success: #155724;
+      --notification-border-success: #c3e6cb;
+      --notification-bg-error: #f8d7da;
+      --notification-text-error: #721c24;
+      --notification-border-error: #f5c6cb;
+    }
+
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #e0e0e0;
+      --container-bg: #1e1e1e;
+      --container-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      --border-color: #333;
+      --input-border: #444;
+      --button-bg: #e0e0e0;
+      --button-text: #121212;
+      --button-hover-bg: #bdbdbd;
+      --link-color: #82b1ff;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      background: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    #logoutBtn {
+      width: auto;
+      padding: 4px 8px;
+      margin: 0 0 0 10px;
+      font-size: 14px;
+    }
+
+    #editNicknameBtn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 5px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .container {
+      background: var(--container-bg);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: var(--container-shadow);
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .high-scores-container {
+      margin-top: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    #notification {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    a {
+      color: var(--link-color);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mode-select {
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      padding: 8px;
+      font-size: 16px;
+      margin: 5px 0;
+      border: 1px solid var(--input-border);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .game-button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      background-color: var(--button-bg);
+      color: var(--button-text);
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--button-hover-bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+    }
+
+    .emoji {
+      display: inline-block;
+      font-size: 1.2em;
+      animation-duration: 0.6s;
+      animation-fill-mode: both;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-10px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-4px);
+      }
+      75% {
+        transform: translateX(4px);
+      }
+    }
+
+    .dead {
+      animation-name: bounce;
+    }
+
+    .injured {
+      animation-name: shake;
+    }
+
+    #highScoresList {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    #highScoresList li {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    #theme-toggle, #howToPlayBtn, #howToPlayBtnMain, #theme-toggle-main {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 1px;
+      line-height: 1;
+      width: auto;
+      color: var(--text-color);
+    }
+
+    #howToPlayBtnMain, #theme-toggle-main {
+      display: none; /* Hidden by default, shown via JS when logged in */
+    }
+
+    button:hover {
+      background-color: var(--button-hover-bg);
+    }
+
+    #theme-toggle:hover, #howToPlayBtn:hover, #howToPlayBtnMain:hover, #theme-toggle-main:hover {
+      background-color: transparent; /* Prevent background on icon buttons */
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--container-bg);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-content ul {
+      padding-left: 20px;
+      margin-bottom: 20px;
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      .container, .high-scores-container {
+        padding: 15px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+      .game-button-group {
+        flex-direction: column;
+      }
+      #highScoresList li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .mode-select {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div style="display: flex; justify-content: center; align-items: center; position: relative; width: 100%; max-width: 440px;" id="header-logged-out">
+    <h1>💀 Dead & 🤕 Injured</h1>
+    <div style="position: absolute; right: 0; display: flex; align-items: center;">
+      <button id="howToPlayBtn" onclick="showHowToPlay()">❓</button>
+      <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+
+  <div class="container" id="authContainer">
+    <div id="loginView">
+      <h2>Login</h2>
+      <input type="text" id="loginUser" placeholder="Username">
+      <button onclick="login()">Login</button>
+      <p>No account? <a href="#" onclick="toggleAuthView()">Sign Up</a></p>
+    </div>
+    <div id="signupView" class="hidden">
+      <h2>Sign Up</h2>
+      <input type="text" id="signupUser" placeholder="Username (for login)">
+      <input type="text" id="signupNickname" placeholder="Nickname (for display)">
+      <button onclick="signup()">Sign Up</button>
+      <p>Already have an account? <a href="#" onclick="toggleAuthView()">Login</a></p>
+    </div>
+  </div>
+
+  <div id="mainApp" class="hidden">
+    <div style="display: flex; justify-content: flex-end; align-items: center; max-width: 440px; width: 100%; margin-bottom: 10px; gap: 5px;">
+      <span id="welcomeMessage"></span>
+      <button id="editNicknameBtn" onclick="enableNicknameEdit()">✏️</button>
+      <button id="howToPlayBtnMain" onclick="showHowToPlay()">❓</button>
+      <button id="theme-toggle-main" onclick="toggleTheme()">🌙</button>
+      <button id="logoutBtn" onclick="logout()">Logout</button>
+    </div>
+    <div class="container" id="gameContainer">
+    <div id="notification" class="hidden"></div>
+
+    <div class="mode-select">
+      <label>Mode:</label>
+      <select id="mode">
+        <option value="computer">Player vs Computer</option>
+        <option value="manual">Two Player</option>
+      </select>
+    </div>
+
+    <div class="mode-select">
+      <label>Code Length:</label>
+      <select id="codeLength">
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+    </div>
+
+    <div class="mode-select">
+      <label>Difficulty:</label>
+      <select id="difficulty">
+        <option value="easy">Easy (Unlimited guesses)</option>
+        <option value="medium">Medium (15 guesses)</option>
+        <option value="hard">Hard (10 guesses)</option>
+      </select>
+    </div>
+
+    <div id="codeInputDiv" class="hidden">
+      <input type="password" id="manualCode" placeholder="Enter secret code (4 digits)" maxlength="4">
+      <button onclick="setManualCode()">Set Code</button>
+    </div>
+
+    <div id="game-controls">
+      <div id="gameInfo" style="text-align: center; margin-bottom: 10px;"></div>
+      <input type="text" id="guessInput" placeholder="Enter your 4-digit guess" maxlength="4">
+      <div class="game-button-group" style="margin-top: 10px;">
+        <button onclick="makeGuess()">Guess</button>
+        <button id="hintBtn" onclick="getHint()" disabled>Hint (+2 turns)</button>
+        <button id="giveUpBtn" onclick="giveUp()">Give Up</button>
+      </div>
+    </div>
+
+    <div id="endGameControls" class="hidden game-button-group">
+      <button id="playAgainBtn" onclick="resetGame(true)">Play Again</button>
+      <button id="rematchBtn" onclick="rematch()">Rematch</button>
+    </div>
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Guess</th>
+          <th>Dead 💀</th>
+          <th>Injured 🤕</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="high-scores-container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 id="highScoresTitle">🏆 High Scores</h2>
+      <button id="leaderboardToggleBtn" onclick="toggleLeaderboardView()" style="width: auto; padding: 4px 8px; margin: 0;">View Global</button>
+    </div>
+    <ul id="highScoresList">
+      <!-- Scores will be populated by JS -->
+    </ul>
+    <button id="clearScoresBtn" onclick="clearHighScores()">Clear My Scores</button>
+    </div>
+  </div>
+
+  <!-- Edit Nickname Modal -->
+  <div id="nicknameModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3>Edit Your Nickname</h3>
+      <input type="text" id="editNicknameInput" placeholder="Enter new nickname">
+      <div class="modal-actions">
+        <button onclick="saveNewNickname()">Save</button>
+        <button onclick="cancelNicknameEdit()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="howToPlayModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3>How to Play</h3>
+      <div style="text-align: left;">
+        <p>The goal is to guess the secret code. The code has no repeated digits.</p>
+        <ul>
+          <li><strong>💀 Dead:</strong> A correct digit is in the correct position.</li>
+          <li><strong>🤕 Injured:</strong> A correct digit is in the wrong position.</li>
+        </ul>
+        <p><strong>Example:</strong> If the code is <strong>1234</strong> and you guess <strong>1456</strong>, you get 1 Dead (for the '1') and 1 Injured (for the '4').</p>
+      </div>
+      <div class="modal-actions">
+        <button onclick="hideHowToPlay()">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="guessSound" src="sounds/click.mp3" preload="auto"></audio>
+  <audio id="winSound" src="sounds/win.mp3" preload="auto"></audio>
+  <audio id="loseSound" src="sounds/lose.mp3" preload="auto"></audio>
+  <audio id="errorSound" src="sounds/error.mp3" preload="auto"></audio>
+
+  <script>
+    // NOTE: To implement a real global leaderboard, you would need a backend.
+    // The following code SIMULATES this by storing all scores in one localStorage key.
+    // For a production app, you would replace the localStorage logic in the high score
+    // functions with calls to a cloud database like Firebase Firestore.
+    // I will proceed with the simulation as a real database is outside the scope of this file.
+
+    let secretCode = ""; 
+    let mode = "computer";
+    let codeLength = 4;
+    let turnCount = 0;
+    let gameOver = false;
+    let hintUsed = false;
+    let difficulty = 'easy';
+    let guessLimit = Infinity;
+    let timerInterval;
+    let timeLeft;
+    let isGlobalView = false;
+
+    const HIGH_SCORES_KEY = 'deadAndInjuredHighScores';
+    const USERS_KEY = 'deadAndInjuredUsers';
+    const NICKNAMES_KEY = 'deadAndInjuredNicknames';
+    let currentUser = null;
+    let currentUserNickname = null;
+
+    // DOM Elements
+    const guessInputElement = document.getElementById("guessInput");
+    const manualCodeInputElement = document.getElementById("manualCode");
+    const codeInputDiv = document.getElementById("codeInputDiv");
+    const resultsTbody = document.querySelector("#resultsTable tbody");
+    const notificationElement = document.getElementById("notification");
+    const gameControls = document.getElementById("game-controls");
+    const endGameControls = document.getElementById("endGameControls");
+    const gameInfoElement = document.getElementById("gameInfo");
+    const giveUpBtn = document.getElementById("giveUpBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const highScoresListElement = document.getElementById("highScoresList");
+    const clearScoresBtn = document.getElementById("clearScoresBtn");
+    const authContainer = document.getElementById("authContainer");
+    const mainApp = document.getElementById("mainApp");
+    const loginView = document.getElementById("loginView");
+    const signupView = document.getElementById("signupView");
+    const welcomeMessage = document.getElementById("welcomeMessage");
+    const editNicknameBtn = document.getElementById("editNicknameBtn");
+    const nicknameModal = document.getElementById("nicknameModal");
+    const howToPlayModal = document.getElementById("howToPlayModal");
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const howToPlayBtn = document.getElementById("howToPlayBtn");
+    const themeToggleBtnMain = document.getElementById("theme-toggle-main");
+    const howToPlayBtnMain = document.getElementById("howToPlayBtnMain");
+    const leaderboardToggleBtn = document.getElementById("leaderboardToggleBtn");
+    const guessSound = document.getElementById("guessSound");
+    const winSound = document.getElementById("winSound");
+    const loseSound = document.getElementById("loseSound");
+    const errorSound = document.getElementById("errorSound");
+
+    document.getElementById("codeLength").addEventListener("change", (e) => {
+      // This will be handled by resetGame on "Play Again"
+      // codeLength = parseInt(e.target.value, 10);
+      // resetGame();
+    });
+    
+    document.getElementById("difficulty").addEventListener("change", (e) => {
+      // This will be handled by resetGame on "Play Again"
+    });
+
+    document.getElementById("mode").addEventListener("change", (e) => {
+      mode = e.target.value;
+      resetGame(false); // Don't read new settings, just reset board
+      if (mode === "manual") {
+        codeInputDiv.classList.remove("hidden");
+      } else {
+        codeInputDiv.classList.add("hidden");
+      }
+    });
+
+    guessInputElement.addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        makeGuess();
+      }
+    });
+
+    function rematch() {
+      resetGame(false);
+    }
+
+    function resetGame(readNewSettings) {
+      if (readNewSettings) {
+        mode = document.getElementById("mode").value;
+        difficulty = document.getElementById("difficulty").value;
+        codeLength = parseInt(document.getElementById("codeLength").value, 10);
+      }
+
+
+      const difficultySettings = {
+        easy: { guessLimit: Infinity },
+        medium: { guessLimit: 15 },
+        hard: { guessLimit: 10 }
+      };
+      const settings = difficultySettings[difficulty];
+      guessLimit = settings.guessLimit;
+
+      resultsTbody.innerHTML = "";
+      secretCode = "";
+      turnCount = 0;
+      gameOver = false;
+      hintUsed = false;
+
+      guessInputElement.value = "";
+      clearInterval(timerInterval)
+      startTimer()
+      manualCodeInputElement.value = "";
+      guessInputElement.placeholder = `Enter your ${codeLength}-digit guess`;
+      guessInputElement.maxLength = codeLength;
+      manualCodeInputElement.placeholder = `Enter secret code (${codeLength} digits)`;
+      manualCodeInputElement.maxLength = codeLength;
+      updateGameInfo();
+
+      hintBtn.disabled = true;
+      gameControls.classList.remove("hidden");
+      endGameControls.classList.add("hidden");
+      giveUpBtn.classList.remove("hidden");
+      notificationElement.classList.add("hidden");
+      guessInputElement.disabled = false;
+
+      if (mode === "computer") {
+        generateCode();
+      } else {
+        codeInputDiv.classList.remove("hidden");
+      }
+    }
+
+    function updateGameInfo() {
+      const limitText = guessLimit === Infinity ? '∞' : guessLimit;
+      gameInfoElement.textContent = `Turn: ${turnCount} / ${limitText}`;
+    }
+    
+    function generateCode() {
+      secretCode = "";
+      while (secretCode.length < codeLength) {
+        let digit = Math.floor(Math.random() * 10);
+        if (!secretCode.includes(digit)) {
+          secretCode += digit;
+        }
+      }
+      console.log(`Secret code (for debugging): ${secretCode}`);
+    }
+
+    function setManualCode() {
+      const input = manualCodeInputElement.value;
+      const uniqueDigits = new Set(input).size === input.length;
+      if (input.length === codeLength && /^\d+$/.test(input) && uniqueDigits) {
+        secretCode = input;
+        manualCodeInputElement.value = "";
+        codeInputDiv.classList.add("hidden");
+        showNotification("Secret code set! The other player can start guessing.", "success");
+      } else {
+        showNotification(`Enter a valid ${codeLength}-digit code with unique digits.`, "error");
+        playSound(errorSound);
+      }
+    }
+
+    function makeGuess() {
+      if (gameOver) return;
+      if (secretCode === "") generateCode();
+      playSound(guessSound);
+
+      const guess = guessInputElement.value;
+      if (guess.length !== codeLength || !/^\d+$/.test(guess)) {
+        showNotification(`Please enter a valid ${codeLength}-digit number.`, "error");
+        return;
+      }
+
+      const uniqueGuessDigits = new Set(guess).size === guess.length;
+      if (!uniqueGuessDigits) {
+        showNotification(`Your guess must not contain repeated digits.`, "error");
+        playSound(errorSound);
+        return;
+      }
+
+      if (turnCount === 0) {
+        hintBtn.disabled = false; // Enable hint after first guess
+      }
+
+      turnCount++;
+      updateGameInfo();
+      const { dead, injured } = checkGuess(guess);
+      addResultRow(guess, dead, injured);
+
+      if (turnCount >= guessLimit && dead !== codeLength) {
+        endGame(false, "out of moves");
+        return;
+      }
+      if (dead === codeLength) {
+        endGame(true);
+      }
+
+      guessInputElement.value = "";
+    }
+
+    function checkGuess(guess) {
+      let dead = 0, injured = 0;
+      for (let i = 0; i < codeLength; i++) {
+        if (guess[i] === secretCode[i]) {
+          dead++;
+        } else if (secretCode.includes(guess[i])) {
+          injured++;
+        }
+      }
+      return { dead, injured };
+    }
+
+    function giveUp() {
+      endGame(false);
+    }
+
+    function getHint() {
+      if (hintUsed || gameOver) return;
+
+      const lastGuess = guessInputElement.value;
+      let incorrectIndices = [];
+      for (let i = 0; i < codeLength; i++) {
+        // Find a position where the last guess was wrong, or if no guess, any position
+        if (lastGuess[i] !== secretCode[i]) {
+          incorrectIndices.push(i);
+        }
+      }
+
+      if (incorrectIndices.length > 0) {
+        const hintIndex = incorrectIndices[Math.floor(Math.random() * incorrectIndices.length)];
+        showNotification(`Hint: The digit at position ${hintIndex + 1} is ${secretCode[hintIndex]}.`, "info");
+        hintUsed = true;
+        hintBtn.disabled = true;
+        turnCount += 2; // Add penalty
+        updateGameInfo();
+      }
+    }
+
+    function endGame(isWin, reason = "") {
+      gameOver = true;
+      guessInputElement.disabled = true;
+      gameControls.classList.add("hidden");
+      endGameControls.classList.remove("hidden");
+      giveUpBtn.classList.add("hidden");
+
+      if (isWin) {
+        saveScore({ 
+          turns: turnCount, 
+          length: codeLength, 
+          date: new Date().toISOString() 
+        });
+        showNotification(`🎉 You guessed it in ${turnCount} turns! The code was ${secretCode}.`, "success");
+        playSound(winSound);
+      } else {
+        let message = `Game over! The secret code was ${secretCode}.`;
+        if (reason === "out of moves") {
+          message = `Out of moves! The secret code was ${secretCode}.`;
+        }
+        showNotification(message, "info");
+        playSound(loseSound);
+      }
+    }
+
+    function startTimer() {
+    timeLeft = 60; // 60 seconds for example
+
+    updateTimerDisplay(); // Show initial time
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+
+      if (timeLeft <= 0) {
+
+        clearInterval(timerInterval);
+        endGame(false, "Time's up!");
+      }
+    }, 1000);
+  }
+
+
+    function updateTimerDisplay() {
+      gameInfoElement.textContent = `Time left: ${timeLeft} seconds`;
+    }
+
+
+
+
+    function playSound(soundElement) {
+      if (soundElement) {
+        soundElement.currentTime = 0;
+        soundElement.play().catch(error => {
+          console.log("Audio playback failed. User may need to interact with the page first.", error);
+        });
+      }
+    }
+
+    function showNotification(message, type) {
+      notificationElement.textContent = message;
+      notificationElement.style.backgroundColor = type === 'error' ? '#f8d7da' : '#d4edda';
+      notificationElement.style.backgroundColor = `var(--notification-bg-${type}, var(--notification-bg-info))`;
+      notificationElement.style.color = `var(--notification-text-${type}, var(--notification-text-info))`;
+      notificationElement.style.borderColor = `var(--notification-border-${type}, var(--notification-border-info))`;
+      notificationElement.classList.remove("hidden");
+
+      if (type !== 'info' && type !== 'success') setTimeout(() => {
+        if (type === 'error') playSound(errorSound);
+        if (!gameOver) notificationElement.classList.add("hidden");
+      }, 3000);
+    }
+
+    function addResultRow(guess, dead, injured) {
+      const row = document.createElement("tr");
+
+      const guessCell = document.createElement("td");
+      guessCell.textContent = guess;
+
+      const deadCell = document.createElement("td");
+      for (let i = 0; i < dead; i++) {
+        const emoji = document.createElement("span");
+        emoji.textContent = "💀";
+        emoji.classList.add("emoji", "dead");
+        deadCell.appendChild(emoji);
+      }
+
+      const injuredCell = document.createElement("td");
+      for (let i = 0; i < injured; i++) {
+        const emoji = document.createElement("span");
+        emoji.textContent = "🤕";
+        emoji.classList.add("emoji", "injured");
+        injuredCell.appendChild(emoji);
+      }
+
+      row.appendChild(guessCell);
+      row.appendChild(deadCell);
+      row.appendChild(injuredCell);
+      resultsTbody.prepend(row); // Prepend to show latest guess on top
+    }
+
+    // --- Nickname Edit Functions ---
+
+    function enableNicknameEdit() {
+      document.getElementById('editNicknameInput').value = currentUserNickname;
+      nicknameModal.classList.remove('hidden');
+      document.getElementById('editNicknameInput').focus();
+    }
+
+    function saveNewNickname() {
+      const newNickname = editNicknameInput.value.trim();
+      if (!newNickname || newNickname === currentUserNickname) {
+        cancelNicknameEdit();
+        return;
+      }
+
+      let nicknames = JSON.parse(localStorage.getItem(NICKNAMES_KEY)) || {};
+      nicknames[currentUser] = newNickname;
+      localStorage.setItem(NICKNAMES_KEY, JSON.stringify(nicknames));
+
+      currentUserNickname = newNickname;
+      updateUserDisplay();
+      cancelNicknameEdit();
+    }
+
+    // --- Auth Functions ---
+
+    function toggleAuthView() {
+      loginView.classList.toggle("hidden");
+      signupView.classList.toggle("hidden");
+    }
+
+    function signup() {
+      const usernameInput = document.getElementById("signupUser");
+      const nicknameInput = document.getElementById("signupNickname");
+      const username = usernameInput.value.trim();
+      if (!username) {
+        alert("Please enter a username.");
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      if (users.includes(username)) {
+        alert("Username already exists. Please choose another one.");
+        return;
+      }
+
+      const nickname = nicknameInput.value.trim() || username; // Default nickname to username
+
+      users.push(username);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+      let nicknames = JSON.parse(localStorage.getItem(NICKNAMES_KEY)) || {};
+      nicknames[username] = nickname;
+      localStorage.setItem(NICKNAMES_KEY, JSON.stringify(nicknames));
+
+      alert("Sign up successful! Please log in.");
+      usernameInput.value = "";
+      nicknameInput.value = "";
+      toggleAuthView();
+    }
+
+    function login() {
+      const username = document.getElementById("loginUser").value.trim();
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      const nicknames = JSON.parse(localStorage.getItem(NICKNAMES_KEY)) || {};
+
+      if (users.includes(username)) {
+        currentUser = username;
+        currentUserNickname = nicknames[username] || username; // Fallback to username if no nickname found
+        sessionStorage.setItem('currentUser', username); // Use sessionStorage for the session
+        showMainApp();
+      } else {
+        alert("Username not found. Please check your spelling or sign up.");
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      currentUserNickname = null;
+      sessionStorage.removeItem('currentUser');
+      authContainer.classList.remove("hidden");
+      mainApp.classList.add("hidden");
+    }
+
+    function showMainApp() {
+      updateUserDisplay();
+      authContainer.classList.add("hidden");
+      mainApp.classList.remove("hidden");
+      resetGame(true);
+      displayHighScores();
+    }
+
+    function updateCurrentUser(newUsername) {
+      currentUser = newUsername;
+      sessionStorage.setItem('currentUser', newUsername);
+      updateUserDisplay();
+      cancelNicknameEdit();
+    }
+
+    function cancelNicknameEdit() {
+      nicknameModal.classList.add('hidden');
+    }
+
+    // --- How to Play Functions ---
+
+    function showHowToPlay() {
+      howToPlayModal.classList.remove('hidden');
+    }
+
+    function hideHowToPlay() {
+      howToPlayModal.classList.add('hidden');
+    }
+
+
+    // --- High Score Functions ---
+
+    function getHighScores() {
+      if (!currentUser) return [];
+      const scores = localStorage.getItem(`${HIGH_SCORES_KEY}_${currentUser}`);
+      return scores ? JSON.parse(scores) : [];
+    }
+
+    function saveScore(newScore) {
+      const scores = getHighScores();
+      scores.push({
+        ...newScore,
+        user: currentUser,
+        nickname: currentUserNickname
+      });
+      // Sort by turns (ascending), then by date (descending) for ties
+      scores.sort((a, b) => {
+        if (a.turns !== b.turns) return a.turns - b.turns;
+        return new Date(b.date) - new Date(a.date);
+      });
+      // In a real app, this would be one write to a 'scores' collection in a database.
+      // For simulation, we save all scores under one key.
+      localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(scores));
+      displayHighScores();
+    }
+
+    function displayHighScores() {
+      updateUserDisplay();
+      const scores = getHighScores();
+      highScoresListElement.innerHTML = ""; // Clear previous list
+
+      const scoresToDisplay = isGlobalView 
+        ? scores 
+        : scores.filter(score => score.user === currentUser);
+
+      if (scores.length === 0) {
+        highScoresListElement.innerHTML = "<li>No high scores yet. Play a game to set one!</li>";
+        clearScoresBtn.classList.add("hidden");
+        return;
+      }
+
+      clearScoresBtn.classList.remove("hidden");
+      scoresToDisplay.forEach(score => {
+        const li = document.createElement("li");
+        const date = new Date(score.date).toLocaleDateString();
+        const scoreText = `${score.turns} turns (${score.length} digits)`;
+        const userText = isGlobalView ? `by ${score.nickname}` : date;
+        li.innerHTML = `<span>${scoreText}</span> <span>${userText}</span>`;
+        highScoresListElement.appendChild(li);
+      });
+    }
+
+    function clearHighScores() {
+      if (!currentUser) return;
+      let scores = getHighScores();
+      // Filter out the scores of the current user
+      scores = scores.filter(score => score.user !== currentUser);
+      localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(scores));
+      displayHighScores();
+    }
+
+    function toggleLeaderboardView() {
+      isGlobalView = !isGlobalView;
+      if (isGlobalView) {
+        leaderboardToggleBtn.textContent = "View My Scores";
+        clearScoresBtn.classList.add("hidden"); // Hide clear button in global view
+      } else {
+        leaderboardToggleBtn.textContent = "View Global";
+        clearScoresBtn.classList.remove("hidden");
+      }
+      displayHighScores();
+    }
+
+    function updateUserDisplay() {
+      if (currentUser) {
+        welcomeMessage.textContent = `Welcome, ${currentUserNickname}!`;
+        const title = isGlobalView ? "🏆 Global Leaderboard" : `🏆 High Scores for ${currentUserNickname}`;
+        document.getElementById("highScoresTitle").textContent = title;
+      }
+    }
+
+    // --- Theme Functions ---
+    const THEME_KEY = 'deadAndInjuredTheme';
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark-mode");
+      let theme = "light";
+      if (document.body.classList.contains("dark-mode")) {
+        theme = "dark";
+      }
+      localStorage.setItem(THEME_KEY, theme);
+      updateThemeIcon(theme);
+    }
+    
+    function updateThemeIcon(theme) {
+      const icon = theme === "dark" ? "☀️" : "🌙";
+      themeToggleBtn.textContent = icon;
+      themeToggleBtnMain.textContent = icon;
+    }
+
+    // Initialize
+    
+    // Check if a user is already logged in from a previous session
+    const sessionUser = sessionStorage.getItem('currentUser');
+    const nicknames = JSON.parse(localStorage.getItem(NICKNAMES_KEY)) || {};
+    if (sessionUser) {
+      currentUser = sessionUser;
+      currentUserNickname = nicknames[currentUser] || currentUser;
+      showMainApp();
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+    document.body.classList.toggle("dark-mode", savedTheme === 'dark');
+    updateThemeIcon(savedTheme);
+
+  </script>
+</body>
+</html>
